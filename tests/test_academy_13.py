@@ -32,6 +32,11 @@ with sync_playwright() as pw:
     page.wait_for_selector(".bottom")
     assert page.evaluate("JSON.stringify(academyStore().done)") == saved
     page.evaluate("navigate('academy')")
+    page.evaluate("homeworkTextRecognized('The library opens at nine every day.')")
+    assert page.evaluate("state.screen") == "homework"
+    assert page.locator("#hwtext").input_value() == "The library opens at nine every day."
+    page.get_by_role("button", name="اصنع تمرينًا من الجملة").click()
+    assert page.evaluate("state.homeworkDraft") is not None
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     assert not errors, errors
     browser.close()
