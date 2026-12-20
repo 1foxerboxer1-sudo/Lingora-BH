@@ -34,3 +34,6 @@ function academy(){
 }
 
 render();
+
+function openHomeworkPhoto(){if(window.LingoraFiles&&typeof window.LingoraFiles.importHomeworkPhoto==='function'){window.LingoraFiles.importHomeworkPhoto();return}toast('اختر صورة واجب من تطبيق أندرويد؛ التعرف المحلي على الصور لا يعمل في معاينة المتصفح');}
+function homeworkTextRecognized(text){const clean=String(text||'').replace(/\\s+/g,' ').trim().slice(0,220);if(!/[a-z]{3,}/i.test(clean)){toast('لم أجد كلمات إنجليزية واضحة؛ جرّب صورة أقرب');return}state.homeworkPhotoText=clean;state.screen='homework';state.homeworkDraft=null;save();render();const e=$('#hwtext');if(e)e.value=clean;toast('تم استخراج نص الواجب محليًا، راجعه قبل إنشاء التدريب');}
