@@ -158,9 +158,9 @@ function voice(){let last=(state.voiceAttempts||[]).slice(-1)[0];return `<sectio
 function homework(){
  const draft=state.homeworkDraft;
  return `<section class="panel"><h2>📝 حوّل واجبك إلى تدريب</h2>
- <p class="muted">أدخل جملة إنجليزية لإنشاء تمرين إكمال كلمة. هذا تحليل محلي بسيط يعمل دون إنترنت؛ تصوير الواجب وتحليل الصور غير متاحين بعد.</p>
+ <p class="muted">أدخل جملة إنجليزية، أو اختر صورة محفوظة على هاتف أندرويد لقراءة النص محليًا دون رفع الصورة. راجع النص المستخرج قبل إنشاء التمرين؛ قد يحتاج تصحيحًا.</p><button class="btn alt big" onclick="openHomeworkPhoto()">📷 اختر صورة واجب واستخرج النص</button>
  <label class="label" for="hwtext">الجملة من الواجب</label>
- <textarea id="hwtext" lang="en" dir="ltr" maxlength="220" placeholder="She goes to school every day.">${esc(draft?draft.source:'')}</textarea>
+ <textarea id="hwtext" lang="en" dir="ltr" maxlength="220" placeholder="She goes to school every day.">${esc(draft?draft.source:(state.homeworkPhotoText||''))}</textarea>
  <button class="btn big" onclick="createHomework()">✨ اصنع تمرينًا من الجملة</button>
  ${draft?`<div class="notice"><b>Complete the sentence</b><p lang="en" dir="ltr">${esc(draft.prompt)}</p>
  <label class="label" for="hwanswer">الكلمة الناقصة</label><input id="hwanswer" type="text" lang="en" dir="ltr" autocomplete="off" maxlength="40" placeholder="Write the missing word">
