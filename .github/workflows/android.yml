@@ -26,6 +26,16 @@ jobs:
           python-version: '3.11'
       - name: Check source integrity
         run: python tests/test_source_integrity.py
+      - name: Validate academy JavaScript
+        run: node --check app/src/main/assets/academy.js
+      - name: Install browser test runtime
+        run: |
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+      - name: Run academy and homework browser regression tests
+        run: |
+          python tests/test_academy_13.py
+          python tests/test_lingora_11.py
       - name: Install Android SDK packages
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
