@@ -5,3 +5,8 @@ android {
     defaultConfig { applicationId 'bh.lingora.app'; minSdk 24; targetSdk 35; versionCode 13; versionName '0.13.0' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+
+dependencies {
+    // Bundled ML Kit text model: photo OCR runs on the device.
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+}
