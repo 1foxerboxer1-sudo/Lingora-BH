@@ -15,6 +15,10 @@ import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import java.util.Locale;
 import android.net.Uri;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import com.google.mlkit.vision.text.TextRecognizer;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
@@ -24,6 +28,7 @@ public class MainActivity extends Activity {
     private static final int SPEECH_REQUEST = 4132;
     private static final int BACKUP_SAVE_REQUEST = 4133;
     private static final int BACKUP_OPEN_REQUEST = 4134;
+    private static final int HOMEWORK_PHOTO_REQUEST = 4135;
     private String pendingBackupJson = null;
     private WebView view;
     private TextToSpeech tts;
@@ -61,6 +66,15 @@ public class MainActivity extends Activity {
     }
 
     public final class NativeFiles {
+        @JavascriptInterface public void importHomeworkPhoto() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("image/*");
+                try { startActivityForResult(i, HOMEWORK_PHOTO_REQUEST); }
+                catch(Exception ex) { fileError("تعذر فتح اختيار صورة الواجب"); }
+            });
+        }
         @JavascriptInterface public void exportJson(String json) {
             if (json == null || json.length() > 500000) return;
             runOnUiThread(() -> {
@@ -113,6 +127,26 @@ public class MainActivity extends Activity {
         finally {pendingBackupJson=null;}
     }
 
+    private void handleHomeworkPhoto(Intent data) {
+        if (data == null || data.getData() == null) return;
+        final TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+        try {
+            InputImage image = InputImage.fromFilePath(this, data.getData());
+            recognizer.process(image).addOnSuccessListener(result -> {
+                String found = result.getText().replaceAll("\\s+", " ").trim();
+                if (found.length() > 220) found = found.substring(0,220).trim();
+                if (view != null) {
+                    if (found.isEmpty()) fileError("لم أجد نصًا إنجليزيًا واضحًا في الصورة");
+                    else view.evaluateJavascript("homeworkTextRecognized("+JSONObject.quote(found)+")", null);
+                }
+            }).addOnFailureListener(error -> fileError("تعذر تحليل صورة الواجب محليًا"))
+              .addOnCompleteListener(task -> recognizer.close());
+        } catch (Exception ex) {
+            recognizer.close();
+            fileError("الصورة غير قابلة للقراءة");
+        }
+    }
+
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         tts = new TextToSpeech(getApplicationContext(), status -> {
@@ -148,6 +182,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == HOMEWORK_PHOTO_REQUEST) { if (resultCode == RESULT_OK) handleHomeworkPhoto(data); return; }
         if (requestCode == BACKUP_SAVE_REQUEST || requestCode == BACKUP_OPEN_REQUEST) { handleFileResult(requestCode, resultCode, data); return; }
         if (requestCode != SPEECH_REQUEST) return;
         if (resultCode == RESULT_OK && data != null) {
