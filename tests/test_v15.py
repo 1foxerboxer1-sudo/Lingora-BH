@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     assert page.locator('#w15Canvas').count()==1
     assert page.locator('.w15-button').count()==6
     assert page.evaluate('typeof w15Near==="function"')
-    page.evaluate("state.walk3d={x:0,z:5,yaw:0,visits:{}};w15Enter()")
+    page.evaluate("state.walk3d={x:-4,z:8,yaw:0,visits:{}};w15Enter()")
     assert page.evaluate("state.screen")=='expedition'
     assert page.evaluate("expData().place")==0
     page.evaluate("navigate('studio15')")
