@@ -10,7 +10,7 @@ function w15Key(event,on){if(state.screen!=='walk3d')return;const k={ArrowUp:'fo
 function w15Page(){
  setTimeout(w15Start,0);
  const b=(key,label)=>'<button class="w15-button" type="button" onpointerdown="w15Move(\''+key+'\',true)" onpointerup="w15Move(\''+key+'\',false)" onpointercancel="w15Move(\''+key+'\',false)" onpointerleave="w15Move(\''+key+'\',false)" aria-label="'+label+'">'+label+'</button>';
- return '<section class="panel"><h2>🚶 مدينة لينغورا: التجول بين المباني</h2><p class="muted">محرك رسومي ثلاثي الأبعاد WebGL يعمل دون إنترنت. هذه مبانٍ ثلاثية الأبعاد هندسية، وليست رسومًا واقعية بجودة ألعاب الأجهزة الحديثة.</p><div class="w15-stage"><canvas id="w15Canvas" width="640" height="400" aria-label="مدينة ثلاثية الأبعاد يمكن التجول فيها باستخدام أزرار الاتجاه"></canvas><div id="w15Status" class="w15-status">اختر مبنى للتعلم</div><span class="w15-cross">+</span></div><div class="w15-pad">'+b('turnleft','↶')+b('forward','↑')+b('turnright','↷')+b('left','←')+b('back','↓')+b('right','→')+'</div><button class="btn big teal" onclick="w15Enter()">🚪 ادخل المبنى وابدأ الدروس</button><p class="muted">يمكنك أيضًا استخدام W/A/S/D على الكمبيوتر والسهمين للاستدارة. تحفَظ زياراتك وموقعك على هذا الجهاز.</p><button class="btn alt" onclick="navigate(\'expedition\')">الانتقال إلى الدروس مباشرة</button></section>'
+ return '<section class="panel"><h2>🚶 مدينة لينغورا: التجول بين المباني</h2><p class="muted">محرك رسومي ثلاثي الأبعاد WebGL يعمل دون إنترنت. هذه مبانٍ ثلاثية الأبعاد هندسية، وليست رسومًا واقعية بجودة ألعاب الأجهزة الحديثة.</p><div class="w15-stage"><canvas id="w15Canvas" width="640" height="400" aria-label="مدينة ثلاثية الأبعاد يمكن التجول فيها باستخدام أزرار الاتجاه"></canvas><div id="w15Status" class="w15-status">اختر مبنى للتعلم</div><span class="w15-cross">+</span></div><div class="w15-pad">'+b('turnleft','↶')+b('forward','↑')+b('turnright','↷')+b('left','←')+b('back','↓')+b('right','→')+'</div><button class="btn big teal" onclick="w15Enter()">🚪 ادخل المبنى وابدأ الدروس</button><p class="muted">يمكنك أيضًا استخدام W/A/S/D على الكمبيوتر والسهمين للاستدارة. تحفَظ زياراتك وموقعك على هذا الجهاز.</p><button class="btn alt" onclick="talk15Start(w15Near().b.level)">🎭 تحدث مع شخصية المبنى القريب</button><button class="btn alt" onclick="navigate(\'studio15\')">🎧 استوديو المهارات الأربع</button><button class="btn alt" onclick="navigate(\'expedition\')">الانتقال إلى الدروس مباشرة</button></section>'
 }
 function w15Start(){
  const canvas=document.getElementById('w15Canvas');if(!canvas||state.screen!=='walk3d')return;
@@ -53,3 +53,7 @@ function w15Start(){
  requestAnimationFrame(frame)
  }requestAnimationFrame(frame)
 }
+
+document.addEventListener("keydown",function(e){if(!e.repeat)w15Key(e,true)});
+document.addEventListener("keyup",function(e){w15Key(e,false)});
+window.addEventListener("blur",function(){if(w15Run)w15Run.keys={}});
